@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College Lost & Found</title>
+<style>
+  body { font-family: sans-serif; max-width: 800px; margin: 20px auto; padding: 0 15px; }
+  .form-group { display: flex; gap: 10px; margin-bottom: 20px; }
+  input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+  button { padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+  button:hover { background-color: #0056b3; }
+  .item-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+  .item-info h3 { margin: 0 0 5px 0; }
+  .item-info p { margin: 0; color: #666; }
+  .returned-btn { background-color: #28a745; }
+  .returned-btn:hover { background-color: #218838; }
+</style>
+</head>
+<body>
+
+<h2>Campus Lost & Found Board</h2>
+
+<div class="form-group">
+  <input type="text" id="itemName" placeholder="Item Name (e.g., ID Card)">
+  <input type="text" id="itemLocation" placeholder="Location Found (e.g., Library Desk)">
+  <button onclick="addItem()">Post Item</button>
+</div>
+
+<div id="board"></div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', loadItems);
+
+  function loadItems() {
+    const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    
+    items.forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      card.innerHTML = `
+        <div class="item-info">
+          <h3>${item.name}</h3>
+          <p>Found near: ${item.location}</p>
+        </div>
+        <button class="returned-btn" onclick="removeItem(${index})">Mark Returned</button>
+      `;
+      board.appendChild(card);
+    });
+  }
+
+  function addItem() {
+    const nameInput = document.getElementById('itemName');
+    const locationInput = document.getElementById('itemLocation');
+    
+    if (!nameInput.value || !locationInput.value) {
+      alert('Please fill in both fields.');
+      return;
+    }
+
+    const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
+    items.push({ name: nameInput.value, location: locationInput.value });
+    localStorage.setItem('lostAndFoundItems', JSON.stringify(items));
+    
+    nameInput.value = '';
+    locationInput.value = '';
+    loadItems();
+  }
+
+  function removeItem(index) {
+    const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
+    items.splice(index, 1);
+    localStorage.setItem('lostAndFoundItems', JSON.stringify(items));
+    loadItems();
+  }
+</script>
+
+</body>
+</html>
