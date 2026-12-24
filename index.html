@@ -1,118 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>College Lost & Found</title>
-<style>
-  body { font-family: sans-serif; max-width: 800px; margin: 20px auto; padding: 0 15px; }
-  .form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-  .input-row { display: flex; gap: 10px; }
-  input, select { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
-  button { padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
-  button:hover { background-color: #0056b3; }
-  .filter-section { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
-  .item-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; background: #fff; }
-  .item-info h3 { margin: 0 0 5px 0; }
-  .item-info p { margin: 0; color: #666; font-size: 0.9em; }
-  .returned-btn { background-color: #28a745; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; }
-  .returned-btn:hover { background-color: #218838; }
-  .badge { display: inline-block; padding: 3px 8px; background: #e9ecef; border-radius: 12px; font-size: 0.8em; margin-bottom: 5px; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Lost & Found - Login</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 20px auto; padding: 0 15px; }
+        .hidden { display: none !important; }
+        .auth-container { max-width: 400px; margin: 100px auto; padding: 20px; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .auth-group { display: flex; flex-direction: column; gap: 10px; }
+        .form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .input-row { display: flex; gap: 10px; }
+        input, select { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        .filter-section { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+        .item-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+        .item-info h3 { margin: 0 0 5px 0; }
+        .item-info p { margin: 0; color: #666; font-size: 0.9em; }
+        .returned-btn { background-color: #28a745; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; }
+        .returned-btn:hover { background-color: #218838; }
+        .badge { display: inline-block; padding: 3px 8px; background: #e9ecef; border-radius: 12px; font-size: 0.8em; margin-bottom: 5px; }
+        .user-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+    </style>
 </head>
 <body>
 
-<h2>Campus Lost & Found Board</h2>
-
-<div class="form-group">
-  <div class="input-row">
-    <input type="text" id="itemName" placeholder="Item Name (e.g., ID Card)">
-    <input type="text" id="itemLocation" placeholder="Location Found (e.g., Library)">
-  </div>
-  <div class="input-row">
-    <select id="itemCategory">
-      <option value="Electronics">Electronics</option>
-      <option value="Documents/IDs">Documents/IDs</option>
-      <option value="Personal Items">Personal Items</option>
-      <option value="Others">Others</option>
-    </select>
-    <button onclick="addItem()">Post Item</button>
-  </div>
-</div>
-
-<div class="filter-section">
-  <label for="filterCategory">Filter by Category:</label>
-  <select id="filterCategory" onchange="loadItems()">
-    <option value="All">All Categories</option>
-    <option value="Electronics">Electronics</option>
-    <option value="Documents/IDs">Documents/IDs</option>
-    <option value="Personal Items">Personal Items</option>
-    <option value="Others">Others</option>
-  </select>
-</div>
-
-<div id="board"></div>
-
-<script>
-  document.addEventListener('DOMContentLoaded', loadItems);
-
-  function loadItems() {
-    const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
-    const filter = document.getElementById('filterCategory').value;
-    const board = document.getElementById('board');
-    board.innerHTML = '';
-    
-    const filteredItems = filter === 'All' ? items : items.filter(i => i.category === filter);
-
-    filteredItems.forEach((item, index) => {
-      const originalIndex = items.findIndex(i => i === item);
-      const card = document.createElement('div');
-      card.className = 'item-card';
-      card.innerHTML = `
-        <div class="item-info">
-          <span class="badge">${item.category}</span>
-          <h3>${item.name}</h3>
-          <p>Found near: ${item.location} | Posted on: ${item.date}</p>
+    <!-- Login Section -->
+    <div id="loginSection" class="auth-container">
+        <h2>Student Login</h2>
+        <div class="auth-group">
+            <input type="text" id="studentName" placeholder="Enter Full Name">
+            <input type="text" id="studentId" placeholder="Enter Student ID">
+            <button onclick="login()">Login to Board</button>
         </div>
-        <button class="returned-btn" onclick="removeItem(${originalIndex})">Mark Returned</button>
-      `;
-      board.appendChild(card);
-    });
-  }
+    </div>
 
-  function addItem() {
-    const nameInput = document.getElementById('itemName');
-    const locationInput = document.getElementById('itemLocation');
-    const categoryInput = document.getElementById('itemCategory');
-    
-    if (!nameInput.value || !locationInput.value) {
-      alert('Please fill in Item Name and Location.');
-      return;
-    }
+    <!-- Main Application Section -->
+    <div id="appSection" class="hidden">
+        <div class="user-info">
+            <div>Logged in as: <strong id="displayUser"></strong></div>
+            <button onclick="logout()" style="background-color: #dc3545;">Logout</button>
+        </div>
 
-    const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
-    const newItem = { 
-      name: nameInput.value, 
-      location: locationInput.value,
-      category: categoryInput.value,
-      date: new Date().toLocaleDateString()
-    };
-    
-    items.push(newItem);
-    localStorage.setItem('lostAndFoundItems', JSON.stringify(items));
-    
-    nameInput.value = '';
-    locationInput.value = '';
-    loadItems();
-  }
+        <h2>Campus Lost & Found Board</h2>
+        
+        <div class="form-group">
+            <div class="input-row">
+                <input type="text" id="itemName" placeholder="Item Name (e.g., ID Card)">
+                <input type="text" id="itemLocation" placeholder="Location Found (e.g., Library)">
+            </div>
+            <div class="input-row">
+                <select id="itemCategory">
+                    <option value="Electronics">Electronics</option>
+                    <option value="Documents/IDs">Documents/IDs</option>
+                    <option value="Personal Items">Personal Items</option>
+                    <option value="Others">Others</option>
+                </select>
+                <button onclick="addItem()">Post Item</button>
+            </div>
+        </div>
 
-  function removeItem(index) {
-    const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
-    items.splice(index, 1);
-    localStorage.setItem('lostAndFoundItems', JSON.stringify(items));
-    loadItems();
-  }
-</script>
+        <div class="filter-section">
+            <label for="filterCategory">Filter by Category:</label>
+            <select id="filterCategory" onchange="loadItems()">
+                <option value="All">All Categories</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Documents/IDs">Documents/IDs</option>
+                <option value="Personal Items">Personal Items</option>
+                <option value="Documents/IDs">Documents/IDs</option>
+                <option value="Personal Items">Personal Items</option>
+                <option value="Others">Others</option>
+            </select>
+        </div>
 
+        <div id="board"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', checkAuth);
+
+        function checkAuth() {
+            const user = localStorage.getItem('currentUser');
+            if (user) {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('appSection').classList.remove('hidden');
+                document.getElementById('displayUser').innerText = user;
+                loadItems();
+            } else {
+                document.getElementById('loginSection').classList.remove('hidden');
+                document.getElementById('appSection').classList.add('hidden');
+            }
+        }
+
+        function login() {
+            const name = document.getElementById('studentName').value;
+            const id = document.getElementById('studentId').value;
+            if (!name || !id) {
+                alert('Please enter both Name and Student ID.');
+                return;
+            }
+            const userData = `${name} (${id})`;
+            localStorage.setItem('currentUser', userData);
+            checkAuth();
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            checkAuth();
+        }
+
+        function loadItems() {
+            const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
+            const filter = document.getElementById('filterCategory').value;
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            const filteredItems = filter === 'All' ? items : items.filter(i => i.category === filter);
+            
+            filteredItems.forEach((item) => {
+                const originalIndex = items.findIndex(i => i === item);
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-info">
+                        <span class="badge">${item.category}</span>
+                        <h3>${item.name}</h3>
+                        <p>Found near: ${item.location} | Posted on: ${item.date} | Posted by: ${item.postedBy}</p>
+                    </div>
+                    <button class="returned-btn" onclick="removeItem(${originalIndex})">Mark Returned</button>
+                `;
+                board.appendChild(card);
+            });
+        }
+
+        function addItem() {
+            const nameInput = document.getElementById('itemName');
+            const locationInput = document.getElementById('itemLocation');
+            const categoryInput = document.getElementById('itemCategory');
+            if (!nameInput.value || !locationInput.value) {
+                alert('Please fill in Item Name and Location.');
+                return;
+            }
+            const currentUser = localStorage.getItem('currentUser');
+            const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
+            const newItem = {
+                name: nameInput.value,
+                location: locationInput.value,
+                category: categoryInput.value,
+                date: new Date().toLocaleDateString(),
+                postedBy: currentUser
+            };
+            items.push(newItem);
+            localStorage.setItem('lostAndFoundItems', JSON.stringify(items));
+            nameInput.value = '';
+            locationInput.value = '';
+            loadItems();
+        }
+
+        function removeItem(index) {
+            const items = JSON.parse(localStorage.getItem('lostAndFoundItems')) || [];
+            items.splice(index, 1);
+            localStorage.setItem('lostAndFoundItems', JSON.stringify(items));
+            loadItems();
+        }
+    </script>
 </body>
 </html>
